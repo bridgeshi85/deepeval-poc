@@ -43,3 +43,38 @@ LangChain 在 v1.0 之前推荐使用 `langgraph.prebuilt.create_react_agent` �
 LangChain 的高层 Agent API 与 LangGraph 底层执行图的关系。
 
 发表前应重新核对官方文档及示例依赖版本；以上是写作素材，不代表项目已完成迁移。
+
+
+### 🎯 选题 2（实战篇）：给客服 Agent 搭评测 Harness——一个 Task Completion 过了但 Tool Correctness 没过的真实案例
+
+**💡 素材关联**：已跑通的客服 Agent Demo（`agent_plain.py` → `agent_instrumented.py` → 三个测试文件），尤其是那个"故意设计成边界情况"的第三个 golden
+
+**文章价值**：这是选题 1 的落地版——不讲抽象指标定义，直接复盘一个真实跑出来的分歧案例：为什么任务完成度过了，工具调用正确性却没过，这种分歧到底暴露了 Agent 的什么问题。有真实分数、真实 trace 截图，比纯教程更有说服力。
+
+**目标用户**：已经理解概念、想看"评测到底怎么落地成代码"的读者；正在把自己的 Agent 接入 DeepEval 的工程师。
+
+**关键问题**：
+
+1. 4 行埋点代码（`CallbackHandler` + `@observe`）具体做了什么，为什么改造成本这么低？
+2. `test_agent.py`、`test_agent_extended.py`、`test_agent_correctness.py` 三个文件分别验证了什么，为什么要拆开写？
+3. 那个边界案例里，Task Completion 和 Tool Correctness 具体在哪个环节出现分歧？这说明了什么设计问题？
+
+**参考资料**：自己的 Agent 评测 Demo repo（GitHub 可直接放代码链接引流）
+
+---
+
+### 🎯 选题 3（可观测篇）：DeepEval Trace 数据不出内网——自建 OTel Collector 追踪 Agent 调用链
+
+**💡 素材关联**：自建 Collector 方案 + Chapter 9《Production Deployment and Observability》
+
+**文章价值**：三部曲的收尾——评测跑通之后，下一个问题是"生产环境的 Agent trace 数据能不能不出公司内网"。这篇直接给出可落地的自建方案，是中文互联网目前几乎空白的方向，也最贴合 K8s/Helm 的技术背景，写出来差异化最强。
+
+**目标用户**：数据合规要求高、想把 Agent 可观测性纳入现有基础设施（ELK/Grafana）的团队。
+
+**关键问题**：
+
+1. DeepEval 默认的 `ConfidentSpanExporter` 把数据发到哪，怎么替换成自定义 `OTLPSpanExporter`？
+2. 用 Helm 部署 OTel Collector 的具体步骤，Collector 后面接 ELK 要配什么 exporter？
+3. 用选题 2 那个客服 Agent 案例做验证——自建链路能不能同样定位到 Task Completion / Tool Correctness 分歧的那次调用？
+
+**参考资料**：OTel Collector Helm Chart、Confident AI OpenTelemetry 文档
